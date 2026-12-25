@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Product pictures. The keys are on the Cloudinary dashboard.
+    'cloudinary' => [
+        'cloud' => env('CLOUDINARY_CLOUD_NAME'),
+        'key' => env('CLOUDINARY_API_KEY'),
+        'secret' => env('CLOUDINARY_API_SECRET'),
+        'folder' => env('CLOUDINARY_UPLOAD_FOLDER', 'accunet/products'),
+    ],
+
 ];
