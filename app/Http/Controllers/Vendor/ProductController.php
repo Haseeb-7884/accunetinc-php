@@ -41,6 +41,14 @@ class ProductController extends Controller
         return $this->done($request, 'Product hidden from the Deals page.');
     }
 
+    /** Reported sales stay, without the product. */
+    public function destroy(Request $request, string $product): JsonResponse|RedirectResponse
+    {
+        $request->user()->vendor->products()->findOrFail($product)->delete();
+
+        return $this->done($request, 'Product deleted');
+    }
+
     /** Every change goes back to our review before it is shown. */
     private function save(ProductRequest $request, Product $product): JsonResponse|RedirectResponse
     {

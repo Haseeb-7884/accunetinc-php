@@ -21,9 +21,9 @@
         <div class="grid items-start gap-6 xl:grid-cols-2">
             <x-dash.panel>
                 <x-dash.service-status name="Database" text="Logins, form submissions, vendors and products" :ok="true" :latency="$latency"><x-dash.icon name="server" size="22" class="text-brand-700" /></x-dash.service-status>
-                <div class="grid gap-6 p-5 md:grid-cols-5 xl:grid-cols-1 2xl:grid-cols-5">
-                    <x-dash.settings :items="$database" class="md:col-span-2 xl:col-span-1 2xl:col-span-2" />
-                    <div class="md:col-span-3 xl:col-span-1 2xl:col-span-3">
+                <div class="grid gap-6 p-5 md:grid-cols-5 xl:grid-cols-1">
+                    <x-dash.settings :items="$database" class="md:col-span-2 xl:col-span-1" />
+                    <div class="md:col-span-3 xl:col-span-1">
                         <p class="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">Tables</p>
                         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             @foreach ($tables as $table)
@@ -50,9 +50,9 @@
                 <x-dash.service-status name="Cloudinary" text="Product images and media delivery" :ok="$mediaOk" :latency="$media['latency']" link="https://console.cloudinary.com/">
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3448C5" d="M18.5 10.1A6.5 6.5 0 006.1 8.6 4.8 4.8 0 006.5 18h11.6a4 4 0 00.4-7.9z" /></svg>
                 </x-dash.service-status>
-                <div class="grid gap-6 p-5 md:grid-cols-5 xl:grid-cols-1 2xl:grid-cols-5">
-                    <x-dash.settings :items="$mediaSettings" class="md:col-span-2 xl:col-span-1 2xl:col-span-2" />
-                    <div class="md:col-span-3 xl:col-span-1 2xl:col-span-3">
+                <div class="grid gap-6 p-5 md:grid-cols-5 xl:grid-cols-1">
+                    <x-dash.settings :items="$mediaSettings" class="md:col-span-2 xl:col-span-1" />
+                    <div class="md:col-span-3 xl:col-span-1">
                         @if ($mediaOk)
                             <div class="mb-4">
                                 <div class="flex items-center justify-between text-sm">
@@ -80,7 +80,7 @@
         @if ($mediaOk)
             <x-dash.panel title="Media library">
                 <x-slot:action><span class="text-xs text-slate-500">Cloudinary folder: <span class="font-mono">{{ $folder }}</span></span></x-slot:action>
-                @include('admin.media', ['images' => $media['images']])
+                @include('admin.media')
             </x-dash.panel>
         @endif
     </div>

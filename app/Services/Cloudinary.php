@@ -51,6 +51,12 @@ class Cloudinary
         ];
     }
 
+    /** Whether a picture belongs to this website. The account may also hold pictures of other projects. */
+    public function owns(string $publicId): bool
+    {
+        return Str::startsWith($publicId, $this->folder().'/');
+    }
+
     /**
      * Deletes pictures for good.
      *
@@ -65,7 +71,7 @@ class Cloudinary
     }
 
     /**
-     * Whether the account works, how much of it is used, and the newest pictures.
+     * Whether the account works, how much of it is used, and its pictures, newest first.
      *
      * @return array{error: ?string, latency: int, usage: array<string, mixed>, images: array<int, array<string, mixed>>}
      */
@@ -83,16 +89,33 @@ class Cloudinary
             if ($usage->failed()) {
                 return [...$status, 'error' => $usage->status() === 401 ? 'Cloudinary rejected the API key or secret.' : "Cloudinary answered with error {$usage->status()}."];
             }
-            $images = $this->client()->get($this->api('resources/image/upload'), ['prefix' => $this->folder(), 'max_results' => 100]);
+            // Our own folder is asked for separately, so a large account can't push our pictures off the list.
+            $own = $this->images(['prefix' => $this->folder().'/']);
+            $all = $this->images();
         } catch (ConnectionException) {
             return [...$status, 'error' => "Couldn't reach Cloudinary."];
+        }
+
+        if ($own === null || $all === null) {
+            return [...$status, 'error' => "Cloudinary works, but didn't send the list of pictures. Please try again."];
         }
 
         return [
             ...$status,
             'usage' => $usage->json(),
-            'images' => collect($images->json('resources', []))->sortByDesc('created_at')->values()->all(),
+            'images' => collect([...$own, ...$all])->unique('public_id')->sortByDesc('created_at')->values()->all(),
         ];
+    }
+
+    /**
+     * @param  array<string, string>  $filter
+     * @return array<int, array<string, mixed>>|null nothing when Cloudinary refused
+     */
+    private function images(array $filter = []): ?array
+    {
+        $response = $this->client()->get($this->api('resources/image/upload'), [...$filter, 'max_results' => 500]);
+
+        return $response->successful() ? $response->json('resources', []) : null;
     }
 
     private function client(): PendingRequest

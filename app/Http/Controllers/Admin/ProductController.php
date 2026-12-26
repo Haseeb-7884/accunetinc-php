@@ -29,7 +29,8 @@ class ProductController extends Controller
             'products' => Product::with('vendor')->withCount('clicks')
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->latest()->get(),
-            'vendors' => $request->has('new') ? Vendor::where('status', 'approved')->orderBy('company')->get() : null,
+            'editing' => $request->has('new') ? new Product : Product::with('vendor')->find($this->text($request, 'edit')),
+            'vendors' => $request->has('new') ? Vendor::where('status', 'approved')->orderBy('company')->get() : [],
         ]);
     }
 
@@ -51,8 +52,19 @@ class ProductController extends Controller
         );
     }
 
+    /** The details only: the product keeps its vendor and stays live, hidden or in review as it was. */
+    public function update(AdminProductRequest $request, Product $product): JsonResponse|RedirectResponse
+    {
+        $product->fill($request->product())->forceFill([
+            'commission_rate' => $product->vendor_id ? $request->validated('commission_rate') : null,
+            'featured' => $request->boolean('featured'),
+        ])->save();
+
+        return $this->done($request, 'Product updated', "{$product->title} updated.", route('admin.products'));
+    }
+
     /** Approving, rejecting, hiding and featuring. */
-    public function update(Request $request, Product $product): JsonResponse|RedirectResponse
+    public function review(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'status' => ['sometimes', Rule::in(['active', 'rejected', 'archived'])],
@@ -69,5 +81,13 @@ class ProductController extends Controller
             'archived' => 'Product hidden from the Deals page.',
             default => $product->featured ? 'Featured' : 'Unfeatured',
         });
+    }
+
+    /** Reported sales stay, without the product. */
+    public function destroy(Request $request, Product $product): JsonResponse|RedirectResponse
+    {
+        $product->delete();
+
+        return $this->done($request, 'Product deleted');
     }
 }

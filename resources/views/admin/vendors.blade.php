@@ -50,7 +50,7 @@
                             </dl>
 
                             <div class="space-y-3 rounded-xl bg-slate-50 p-4">
-                                <form id="terms-{{ $vendor->id }}" method="post" action="{{ $vendor->isApproved() ? route('admin.vendors.update', $vendor) : route('admin.vendors.approve', $vendor) }}" data-ajax class="space-y-3">
+                                <form id="terms-{{ $vendor->id }}" method="post" action="{{ $vendor->isApproved() ? route('admin.vendors.terms', $vendor) : route('admin.vendors.approve', $vendor) }}" data-ajax class="space-y-3">
                                     @csrf
                                     @method($vendor->isApproved() ? 'patch' : 'post')
                                     <label class="block text-xs font-semibold text-slate-500">
@@ -78,6 +78,9 @@
                                     @endif
                                 </div>
                             </div>
+                            <div class="border-t border-slate-100 pt-4 lg:col-span-2">
+                                <x-dash.row-actions :item="$vendor" :delete="route('admin.vendors.destroy', $vendor)" :title="$vendor->company" text="Their login, products and clicks are removed for good. Vendors with reported sales can only be suspended." />
+                            </div>
                         </div>
                     </details>
                 </x-dash.panel>
@@ -87,47 +90,50 @@
         </div>
     </div>
 
-    @if (request()->has('new'))
-        <x-dash.modal title="Add a vendor" text="Register a partner directly. Approving sends them an email invite to set their password." :close="route('admin.vendors')">
-            <form id="add-vendor" method="post" action="{{ route('admin.vendors.store') }}" data-ajax data-failed="Couldn't add vendor" novalidate class="grid gap-x-5 gap-y-4 lg:grid-cols-3">
+    @if ($editing)
+        <x-dash.modal :title="$editing->exists ? 'Edit '.$editing->company : 'Add a vendor'" :text="$editing->exists ? 'The email is also what they sign in with.' : 'Register a partner directly. Approving sends them an email invite to set their password.'" :close="route('admin.vendors')">
+            <form id="vendor-form" method="post" action="{{ $editing->exists ? route('admin.vendors.update', $editing) : route('admin.vendors.store') }}" data-ajax data-failed="Couldn't save vendor" novalidate class="grid gap-x-5 gap-y-4 lg:grid-cols-3">
                 @csrf
+                @method($editing->exists ? 'put' : 'post')
                 <div class="grid gap-4 sm:grid-cols-2 lg:col-span-2">
-                    <x-dash.field name="company" label="Company name *" placeholder="TechParts Co" />
-                    <x-dash.field name="contact_name" label="Contact person *" placeholder="Jane Smith" />
-                    <x-dash.field name="email" label="Email *" type="email" placeholder="partners@company.com" />
-                    <x-dash.field name="phone" label="Phone" placeholder="+1 555 000 0000" />
-                    <x-dash.field name="website" label="Website" placeholder="https://company.com" />
+                    <x-dash.field name="company" label="Company name *" :value="$editing->company" placeholder="TechParts Co" />
+                    <x-dash.field name="contact_name" label="Contact person *" :value="$editing->contact_name" placeholder="Jane Smith" />
+                    <x-dash.field name="email" label="Email *" type="email" :value="$editing->email" placeholder="partners@company.com" />
+                    <x-dash.field name="phone" label="Phone" :value="$editing->phone" placeholder="+1 555 000 0000" />
+                    <x-dash.field name="website" label="Website" :value="$editing->website" placeholder="https://company.com" />
                     <x-dash.field name="category" label="Category">
                         <select id="f-category" name="category" class="dash-input">
                             <option value="">Choose…</option>
                             @foreach (Vendor::CATEGORIES as $category)
-                                <option>{{ $category }}</option>
+                                <option @selected($category === $editing->category)>{{ $category }}</option>
                             @endforeach
                         </select>
                     </x-dash.field>
                     <x-dash.field name="description" label="What they sell" class="sm:col-span-2">
-                        <textarea id="f-description" name="description" rows="3" class="dash-input h-auto py-2" placeholder="Short description of their products"></textarea>
+                        <textarea id="f-description" name="description" rows="3" class="dash-input h-auto py-2" placeholder="Short description of their products">{{ $editing->description }}</textarea>
                     </x-dash.field>
                 </div>
                 <div class="space-y-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
                     <p class="text-sm font-bold text-ink">Partnership terms</p>
                     <x-dash.field name="commission_rate" label="Commission rate *">
                         <div class="relative">
-                            <input id="f-commission_rate" name="commission_rate" inputmode="decimal" value="10" class="dash-input pr-8">
+                            <input id="f-commission_rate" name="commission_rate" inputmode="decimal" value="{{ (float) $editing->commission_rate }}" class="dash-input pr-8">
                             <span class="absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-400">%</span>
                         </div>
                     </x-dash.field>
                     <p class="-mt-3 text-xs text-slate-500">What the vendor pays you on each sale.</p>
-                    <label class="flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-slate-200">
-                        <input type="checkbox" name="approve" value="1" checked class="mt-0.5 h-4 w-4 accent-brand-700">
-                        <span class="text-sm">
-                            <span class="block font-semibold">Approve now & send invite</span>
-                            <span class="text-xs text-slate-500">They get an email to set a password and can add products right away.</span>
-                        </span>
-                    </label>
+                    @if (! $editing->exists)
+                        <label class="flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-slate-200">
+                            <input type="checkbox" name="approve" value="1" checked class="mt-0.5 h-4 w-4 accent-brand-700">
+                            <span class="text-sm">
+                                <span class="block font-semibold">Approve now & send invite</span>
+                                <span class="text-xs text-slate-500">They get an email to set a password and can add products right away.</span>
+                            </span>
+                        </label>
+                    @endif
                 </div>
             </form>
-            <x-slot:footer><button type="submit" form="add-vendor" class="btn-primary"><x-icon name="plus" />Add vendor</button></x-slot:footer>
+            <x-slot:footer><button type="submit" form="vendor-form" class="btn-primary"><x-icon :name="$editing->exists ? 'check' : 'plus'" />{{ $editing->exists ? 'Save changes' : 'Add vendor' }}</button></x-slot:footer>
         </x-dash.modal>
     @endif
 </x-dashboard-layout>

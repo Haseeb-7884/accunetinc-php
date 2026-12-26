@@ -72,6 +72,12 @@ class Vendor extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The account made for this vendor. An admin's account that was linked to it doesn't count. */
+    public function login(): ?User
+    {
+        return $this->user?->isAdmin() ? null : $this->user;
+    }
+
     public function isApproved(): bool
     {
         return $this->status === 'approved';

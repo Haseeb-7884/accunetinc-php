@@ -22,19 +22,22 @@ class SystemController extends Controller
         $start = microtime(true);
         $tables = array_map(fn (string $table) => ['name' => $table, 'rows' => DB::table($table)->count()], self::TABLES);
         $latency = (int) round((microtime(true) - $start) * 1000);
+        $media = $cloudinary->status();
         $mailer = config('mail.default');
+        $sendsEmail = ! in_array($mailer, ['log', 'array'], true);
 
         return view('admin.system', [
             'database' => [
                 ['label' => 'Database', 'ok' => true, 'detail' => DB::connection()->getDriverTitle().' '.DB::connection()->getServerVersion()],
-                ['label' => 'Emails (invites, reset links)', 'ok' => ! in_array($mailer, ['log', 'array'], true), 'detail' => $mailer === 'log' ? 'Written to storage/logs only' : $mailer],
+                ['label' => 'Emails (invites, reset links)', 'ok' => $sendsEmail || app()->isLocal(), 'detail' => $sendsEmail ? $mailer : 'Not sent, saved in storage/logs'],
                 ['label' => 'Website address', 'ok' => true, 'detail' => config('app.url')],
             ],
             'tables' => $tables,
             'latency' => $latency,
             'logins' => User::selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role'),
-            'media' => $cloudinary->status(),
+            'media' => $media,
             'mediaSettings' => $this->mediaSettings($cloudinary),
+            'images' => array_map(fn (array $image) => [...$image, 'own' => $cloudinary->owns($image['public_id'])], $media['images']),
             'folder' => $cloudinary->folder(),
             'usedBy' => $this->usedBy(),
         ]);
@@ -47,6 +50,9 @@ class SystemController extends Controller
             ['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['string', 'max:255']],
             ['required' => 'Nothing selected.', 'max' => 'Please delete at most 100 images at once.'],
         )['ids'];
+        if (! collect($ids)->every($cloudinary->owns(...))) {
+            $this->refuse('Only pictures of this website can be deleted here.');
+        }
         if (! $cloudinary->isConfigured() || ! $cloudinary->delete($ids)) {
             $this->refuse("Cloudinary didn't delete the images. Check the keys and try again.");
         }

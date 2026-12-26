@@ -5,7 +5,7 @@ namespace App\Http\Requests\Dashboard;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Adding a product in the admin area: for a vendor, or as Accunet's own. */
+/** Adding or editing a product in the admin area. The vendor and status are chosen only when adding. */
 class AdminProductRequest extends ProductRequest
 {
     /** Our own products may link to a page of this website, such as /book. */
@@ -23,10 +23,10 @@ class AdminProductRequest extends ProductRequest
     {
         return [
             ...parent::rules(),
-            'vendor_id' => ['nullable', Rule::exists('vendors', 'id')->where('status', 'approved')],
+            'vendor_id' => [Rule::excludeIf($this->isMethod('put')), 'nullable', Rule::exists('vendors', 'id')->where('status', 'approved')],
             'commission_rate' => ['nullable', ...self::COMMISSION],
             'featured' => ['boolean'],
-            'status' => ['required', Rule::in(['draft', 'active'])],
+            'status' => [Rule::excludeIf($this->isMethod('put')), 'required', Rule::in(['draft', 'active'])],
         ];
     }
 

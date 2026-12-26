@@ -30,6 +30,14 @@ class AdminTest extends TestCase
         $this->actingAs(tap(User::factory()->create(), fn (User $u) => $u->forceFill(['role' => 'admin'])->save()));
     }
 
+    private function giveLogin(): User
+    {
+        $login = User::factory()->create(['email' => $this->dell->email]);
+        $this->dell->forceFill(['user_id' => $login->id])->save();
+
+        return $login;
+    }
+
     private function booking(): Submission
     {
         return Submission::receive('BKG', ['type' => 'booking', 'name' => 'Ann', 'email' => 'ann@example.com', 'subject' => 'Single session', 'amount' => 69]);
@@ -106,7 +114,7 @@ class AdminTest extends TestCase
         $this->postJson('/admin/vendors', [])->assertJsonValidationErrors(['company', 'contact_name', 'email', 'commission_rate']);
         $this->postJson('/admin/vendors', $vendor)->assertOk();
         $this->assertDatabaseHas('vendors', ['email' => 'jo@acme.example', 'status' => 'pending']);
-        $this->postJson('/admin/vendors', $vendor)->assertJsonValidationErrors(['email' => 'already exists']);
+        $this->postJson('/admin/vendors', $vendor)->assertJsonValidationErrors(['email' => 'already used']);
         $this->postJson('/admin/vendors', [...$vendor, 'email' => 'new@acme.example', 'approve' => 1])->assertOk();
         $this->assertDatabaseHas('vendors', ['email' => 'new@acme.example', 'status' => 'approved']);
     }
@@ -144,6 +152,58 @@ class AdminTest extends TestCase
         $this->assertNull($saved->commission_rate); // only vendors pay commission
         $this->assertCount(1, $saved->options);
         $this->get('/deals')->assertSee('Remote session');
+    }
+
+    public function test_editing_and_deleting_products(): void
+    {
+        $laptop = Product::firstWhere('title', '14-inch Business Laptop (Demo)');
+        $sale = $laptop->vendor->sales()->create(['product_id' => $laptop->id, 'order_ref' => 'KEEP', 'amount' => 10, 'commission_rate' => 10, 'commission' => 1]);
+        $this->get("/admin/products?edit={$laptop->id}")->assertOk()->assertSee('Save changes')->assertSee($laptop->destination_url);
+
+        $changes = [
+            'title' => 'Better laptop', 'destination_url' => 'https://shop.example/laptop', 'currency' => 'USD', 'price' => '900', 'commission_rate' => 7,
+            'pictures' => [['url' => 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg', 'id' => 'a']],
+        ];
+        $this->putJson("/admin/products/{$laptop->id}", [...$changes, 'title' => ''])->assertJsonValidationErrors('title');
+        $this->putJson("/admin/products/{$laptop->id}", [...$changes, 'status' => 'draft', 'vendor_id' => null])->assertOk();
+        $laptop->refresh();
+        $this->assertSame(['Better laptop', 'active', $this->dell->id], [$laptop->title, $laptop->status, $laptop->vendor_id]);
+        $this->assertEquals(7, $laptop->commission_rate);
+
+        $this->deleteJson("/admin/products/{$laptop->id}")->assertOk();
+        $this->assertModelMissing($laptop);
+        $this->assertNull($sale->fresh()->product_id);
+    }
+
+    public function test_editing_a_vendor_also_changes_the_login(): void
+    {
+        $this->giveLogin();
+        $details = ['company' => 'Dell Inc', 'contact_name' => 'Sam', 'email' => 'Sam@Dell.example', 'commission_rate' => 9];
+        $this->get("/admin/vendors?edit={$this->dell->id}")->assertOk()->assertSee('Save changes');
+        $this->putJson("/admin/vendors/{$this->dell->id}", [...$details, 'email' => auth()->user()->email])->assertJsonValidationErrors(['email' => 'already used']);
+        $this->putJson("/admin/vendors/{$this->dell->id}", [...$details, 'email' => $this->dell->email])->assertOk();
+        $this->putJson("/admin/vendors/{$this->dell->id}", $details)->assertOk();
+        $this->dell->refresh();
+        $this->assertSame(['Dell Inc', 'approved', 'sam@dell.example'], [$this->dell->company, $this->dell->status, $this->dell->email]);
+        $this->assertSame('sam@dell.example', $this->dell->user->email);
+    }
+
+    public function test_deleting_a_vendor(): void
+    {
+        $login = $this->giveLogin();
+        $this->deleteJson("/admin/vendors/{$this->dell->id}")->assertJsonValidationErrors(['form' => 'Suspend the vendor instead']);
+        $this->assertModelExists($this->dell);
+
+        $this->dell->sales()->delete();
+        $this->deleteJson("/admin/vendors/{$this->dell->id}")->assertOk();
+        $this->assertModelMissing($this->dell);
+        $this->assertModelMissing($login);
+        $this->assertDatabaseMissing('products', ['vendor_id' => $this->dell->id]);
+
+        // An admin's own account stays when the vendor linked to it is deleted.
+        $mine = tap((new Vendor(['company' => 'Mine', 'contact_name' => 'Me', 'email' => 'me@example.com']))->forceFill(['user_id' => auth()->id()]))->save();
+        $this->deleteJson("/admin/vendors/{$mine->id}")->assertOk();
+        $this->assertModelExists(auth()->user());
     }
 
     public function test_services_appear_on_the_website(): void
@@ -184,16 +244,29 @@ class AdminTest extends TestCase
         $this->assertSame('pending', $sale->fresh()->status);
     }
 
+    public function test_missing_email_settings_are_a_problem_on_the_live_site_only(): void
+    {
+        Http::fake(['*' => Http::response([])]);
+        config(['mail.default' => 'log', 'services.cloudinary' => ['cloud' => 'demo', 'key' => 'key', 'secret' => 'secret', 'folder' => 'shop']]);
+
+        $this->app['env'] = 'local';
+        $this->get('/admin/system')->assertSee('All systems working normally.');
+        $this->app['env'] = 'production';
+        $this->get('/admin/system')->assertSee('Something needs attention.');
+    }
+
     public function test_deleting_pictures_takes_them_out_of_products(): void
     {
         config(['services.cloudinary' => ['cloud' => 'demo', 'key' => 'key', 'secret' => 'secret', 'folder' => 'shop']]);
         Http::fake(['api.cloudinary.com/v1_1/demo/usage' => Http::response(['plan' => 'Free', 'credits' => ['usage' => 1, 'limit' => 25, 'used_percent' => 4]]), '*' => Http::response(['resources' => [
+            ['public_id' => 'elsewhere/logo', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/logo.jpg', 'bytes' => 1000, 'format' => 'jpg', 'created_at' => '2026-12-02T10:00:00Z'],
             ['public_id' => 'shop/a', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/a.jpg', 'bytes' => 1000, 'format' => 'jpg', 'created_at' => '2026-12-01T10:00:00Z'],
         ]])]);
         $product = $this->dell->products()->first();
         $product->update(['image_url' => 'https://res.cloudinary.com/x.jpg', 'image_public_id' => 'shop/a', 'gallery' => [['url' => 'https://res.cloudinary.com/y.jpg', 'id' => 'shop/b'], ['url' => 'https://res.cloudinary.com/z.jpg', 'id' => 'shop/c']]]);
 
-        $this->get('/admin/system')->assertOk()->assertSee('Free')->assertSee('In use')->assertDontSee('secret"', false);
+        $this->get('/admin/system')->assertOk()->assertSee('Free')->assertSee('In use')->assertSee('All (2)')->assertSee('Other folders (1)')->assertDontSee('secret"', false);
+        $this->deleteJson('/admin/system/images', ['ids' => ['shop/a', 'elsewhere/logo']])->assertJsonValidationErrors(['form' => 'Only pictures of this website']);
         $this->deleteJson('/admin/system/images', ['ids' => ['shop/a', 'shop/b']])->assertOk()->assertJson(['text' => '2 images deleted, removed from 1 product.']);
         Http::assertSent(fn ($request) => $request->method() === 'DELETE' && str_contains(urldecode($request->url()), 'public_ids[]=shop/a&public_ids[]=shop/b'));
         $product->refresh();

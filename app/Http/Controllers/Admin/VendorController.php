@@ -10,6 +10,7 @@ use App\Models\Vendor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -32,6 +33,7 @@ class VendorController extends Controller
                 ->withCount('products')
                 ->withSum(['sales as commission_total' => fn ($query) => $query->where('status', '!=', 'rejected')], 'commission')
                 ->latest()->get(),
+            'editing' => $request->has('new') ? new Vendor : Vendor::find($this->text($request, 'edit')),
         ]);
     }
 
@@ -63,8 +65,20 @@ class VendorController extends Controller
         }
     }
 
+    /** The company details. A changed email is also what the vendor signs in with from now on. */
+    public function update(VendorRequest $request, Vendor $vendor): JsonResponse|RedirectResponse
+    {
+        DB::transaction(function () use ($request, $vendor) {
+            $login = $vendor->login();
+            $vendor->fill($request->details())->forceFill(['commission_rate' => $request->validated('commission_rate')])->save();
+            $login?->update(['email' => $vendor->email]);
+        });
+
+        return $this->done($request, 'Vendor updated', "{$vendor->company} updated.", route('admin.vendors'));
+    }
+
     /** The agreed commission and our own notes. */
-    public function update(CommissionRequest $request, Vendor $vendor): JsonResponse|RedirectResponse
+    public function terms(CommissionRequest $request, Vendor $vendor): JsonResponse|RedirectResponse
     {
         $notes = $request->validate(['admin_notes' => ['nullable', 'string', 'max:3000']]);
         $vendor->forceFill([...$notes, 'commission_rate' => $request->rate()])->save();
@@ -79,5 +93,20 @@ class VendorController extends Controller
         $vendor->forceFill($data)->save();
 
         return $this->done($request, "Vendor {$vendor->status}.");
+    }
+
+    /** Removes the vendor with its products and login. Sales are money records, so those vendors can only be suspended. */
+    public function destroy(Request $request, Vendor $vendor): JsonResponse|RedirectResponse
+    {
+        if ($vendor->sales()->exists()) {
+            $this->refuse("{$vendor->company} has reported sales, and deleting them would erase your commission records. Suspend the vendor instead.");
+        }
+        DB::transaction(function () use ($vendor) {
+            $login = $vendor->login();
+            $vendor->delete();
+            $login?->delete();
+        });
+
+        return $this->done($request, 'Vendor deleted');
     }
 }

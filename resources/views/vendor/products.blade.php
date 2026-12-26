@@ -28,6 +28,10 @@
                                         :confirm="['title' => 'Hide “'.$product->title.'”?', 'text' => 'It will be hidden from the Deals page. To show it again, edit it and send it for review.', 'yes' => 'Hide', 'danger' => true]"
                                     ><x-icon name="archive" />Hide</x-dash.action>
                                 @endif
+                                <x-dash.action
+                                    :action="route('vendor.products.destroy', $product)" method="delete" class="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+                                    :confirm="['title' => 'Delete “'.$product->title.'”?', 'text' => 'The product, its link and its clicks are removed for good. Reported sales stay.', 'yes' => 'Delete', 'danger' => true]"
+                                ><x-icon name="trash" />Delete</x-dash.action>
                             </div>
                         </div>
                     </x-dash.panel>

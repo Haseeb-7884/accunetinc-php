@@ -66,6 +66,8 @@ class VendorTest extends TestCase
         $this->assertSame('draft', $product->fresh()->status);
         $this->postJson("/vendor/products/{$product->id}/archive")->assertOk();
         $this->assertSame('archived', $product->fresh()->status);
+        $this->deleteJson("/vendor/products/{$product->id}")->assertOk();
+        $this->assertModelMissing($product);
     }
 
     public function test_other_vendors_products_are_out_of_reach(): void
@@ -75,6 +77,7 @@ class VendorTest extends TestCase
 
         $this->putJson("/vendor/products/{$theirs->id}", $this->product())->assertNotFound();
         $this->postJson("/vendor/products/{$theirs->id}/archive")->assertNotFound();
+        $this->deleteJson("/vendor/products/{$theirs->id}")->assertNotFound();
         $this->get("/vendor/products?edit={$theirs->id}")->assertOk()->assertDontSee('Theirs');
         $this->postJson('/vendor/sales', ['order_ref' => 'A', 'amount' => 10, 'product_id' => $theirs->id])->assertJsonValidationErrors('product_id');
         $click = Click::create(['product_id' => $theirs->id, 'vendor_id' => $other->id]);

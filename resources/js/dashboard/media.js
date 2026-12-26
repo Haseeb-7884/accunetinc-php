@@ -20,7 +20,7 @@ export function initMedia(form) {
         const used = chosen.filter((image) => image.dataset.used === 'used').length;
         count.textContent = chosen.length ? `${chosen.length} selected` : '';
         clear.hidden = remove.hidden = !chosen.length;
-        all.hidden = chosen.length > 0 || !empty.hidden;
+        all.hidden = chosen.length > 0 || !images.some((image, i) => !image.hidden && !boxes[i].disabled);
         form.dataset.confirm = JSON.stringify({
             title: `Delete ${chosen.length} ${chosen.length === 1 ? 'image' : 'images'}?`,
             text: used
@@ -32,7 +32,7 @@ export function initMedia(form) {
     };
 
     const select = (checked) => {
-        images.forEach((image, i) => (boxes[i].checked = checked && !image.hidden));
+        images.forEach((image, i) => (boxes[i].checked = checked && !image.hidden && !boxes[i].disabled));
         update();
     };
     for (const button of filters) {

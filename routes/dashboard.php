@@ -33,13 +33,17 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
         Route::get('/vendors', [Admin\VendorController::class, 'index'])->name('vendors');
         Route::post('/vendors', [Admin\VendorController::class, 'store'])->name('vendors.store');
-        Route::patch('/vendors/{vendor}', [Admin\VendorController::class, 'update'])->name('vendors.update');
+        Route::put('/vendors/{vendor}', [Admin\VendorController::class, 'update'])->name('vendors.update');
+        Route::patch('/vendors/{vendor}', [Admin\VendorController::class, 'terms'])->name('vendors.terms');
         Route::post('/vendors/{vendor}/approve', [Admin\VendorController::class, 'approve'])->name('vendors.approve');
         Route::post('/vendors/{vendor}/status', [Admin\VendorController::class, 'status'])->name('vendors.status');
+        Route::delete('/vendors/{vendor}', [Admin\VendorController::class, 'destroy'])->name('vendors.destroy');
 
         Route::get('/products', [Admin\ProductController::class, 'index'])->name('products');
         Route::post('/products', [Admin\ProductController::class, 'store'])->name('products.store');
-        Route::patch('/products/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+        Route::put('/products/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+        Route::patch('/products/{product}', [Admin\ProductController::class, 'review'])->name('products.review');
+        Route::delete('/products/{product}', [Admin\ProductController::class, 'destroy'])->name('products.destroy');
 
         Route::get('/services', [Admin\ServiceController::class, 'index'])->name('services');
         Route::post('/services', [Admin\ServiceController::class, 'store'])->name('services.store');
@@ -87,6 +91,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::post('/products', [Vendor\ProductController::class, 'store'])->name('products.store');
             Route::put('/products/{product}', [Vendor\ProductController::class, 'update'])->name('products.update');
             Route::post('/products/{product}/archive', [Vendor\ProductController::class, 'archive'])->name('products.archive');
+            Route::delete('/products/{product}', [Vendor\ProductController::class, 'destroy'])->name('products.destroy');
 
             Route::get('/sales', [Vendor\SaleController::class, 'index'])->name('sales');
             Route::post('/sales', [Vendor\SaleController::class, 'store'])->name('sales.store');

@@ -8,7 +8,7 @@
         </a>
     </div>
 
-    <nav class="flex-1 overflow-y-auto px-3 py-5" aria-label="{{ $area->name() }} menu">
+    <nav class="flex-1 overflow-y-auto [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin] px-3 py-5" aria-label="{{ $area->name() }} menu">
         @foreach ($area->menu() as $group => $items)
             <div @class(['mt-6' => ! $loop->first])>
                 <p class="mb-2 px-3 text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase">{{ $group }}</p>
