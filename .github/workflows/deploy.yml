@@ -36,7 +36,7 @@ jobs:
       - name: Test
         run: |
           composer install --no-interaction --no-progress
-          cp .env.example .env
+          echo "APP_KEY=" > .env
           php artisan key:generate
           php artisan test
 
