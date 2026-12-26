@@ -1,0 +1,64 @@
+# Tests every push to main. When the repository variable DEPLOY is "on", the website is then
+# built and the changed files are sent to the hosting over FTPS. See "Live site" in README.md.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Build the CSS and JavaScript
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Collect the files for the hosting
+        if: vars.DEPLOY == 'on'
+        run: |
+          composer install --no-interaction --no-progress --no-dev --optimize-autoloader
+          mkdir release
+          cp -r app artisan bootstrap config database public resources routes storage vendor composer.json release/
+          rm -rf release/storage/logs/*.log release/storage/framework/views/*.php release/database/*.sqlite
+
+      - name: Send the changed files
+        if: vars.DEPLOY == 'on'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
+          timeout: 120000
+          local-dir: ./release/
+          # The .gitignore files must go along: they keep the empty storage folders.
+          exclude: |
+            **/node_modules/**

@@ -34,11 +34,21 @@ For product pictures, fill in the `CLOUDINARY_` lines in `.env`.
 
 Services, FAQs, articles, prices, company details and payment terms are changed in the admin area, not in the code.
 
+## Live site
+
+A push to `main` runs the tests and then sends the changed files to the hosting (`.github/workflows/deploy.yml`).
+
+- GitHub repository settings: variable `DEPLOY` = `on`; secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+- The FTP account opens a folder outside `public_html`. The domain points to `public` inside that folder.
+- PHP 8.4 or newer, and a MariaDB database.
+- `.env` is made by hand on the server, with `APP_ENV=production`, `APP_DEBUG=false` and `CACHE_STORE=file`.
+- The hosting has no terminal, so a cron job runs `php artisan migrate --force` every 5 minutes. It updates the database after a deploy.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `php artisan admin:create` | Creates an admin, or gives an existing login a new password |
+| `php artisan admin:create` | Creates an admin, or gives an existing login a new password. With an email behind it, it asks nothing and the password is chosen with "Forgot password" |
 | `php artisan vendor:login {email}` | Sets a vendor's password without an invite email |
 | `php artisan test` | Runs the tests |
 | `./vendor/bin/pint` | Formats the PHP code |

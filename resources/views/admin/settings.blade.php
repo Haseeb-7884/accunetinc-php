@@ -25,9 +25,9 @@
             @method('put')
             <x-dash.panel title="Company details">
                 <div class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-                    @php $fields = ['email' => 'Email', 'street' => 'Street', 'city' => 'City', 'region' => 'State', 'postal_code' => 'ZIP code', 'founded' => 'Founded in', 'maps_url' => 'Google Maps link', 'support_app_name' => 'Remote support app', 'support_app_url' => 'App download link', 'title' => 'Home page title in Google']; @endphp
+                    @php $fields = ['street' => 'Street', 'city' => 'City', 'region' => 'State', 'postal_code' => 'ZIP code', 'founded' => 'Founded in', 'maps_url' => 'Google Maps link', 'support_app_name' => 'Remote support app', 'support_app_url' => 'App download link', 'title' => 'Home page title in Google']; @endphp
                     @foreach ($fields as $name => $label)
-                        <x-dash.field :name="$name" :label="$label" :value="Content::company($name)" class="{{ in_array($name, ['email', 'street', 'maps_url', 'title'], true) ? 'lg:col-span-2' : '' }}" />
+                        <x-dash.field :name="$name" :label="$label" :value="Content::company($name)" class="{{ in_array($name, ['street', 'maps_url', 'title'], true) ? 'lg:col-span-2' : '' }}" />
                     @endforeach
                     <x-dash.textarea name="description" label="Home page description in Google" :value="Content::company('description')" rows="2" class="sm:col-span-2 lg:col-span-4" />
                 </div>

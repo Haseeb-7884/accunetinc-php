@@ -2,7 +2,7 @@
 
 // The guided chat assistant. Each entry is one bot message with its follow-up choices;
 // an option's 'to' is the key of the next message.
-// Values such as {single.price} or {email} are filled in by App\Support\Content.
+// Values such as {single.price} or {address} are filled in by App\Support\Content.
 
 return [
     'root' => [
@@ -307,19 +307,17 @@ return [
         ],
     ],
     'careers' => [
-        'text' => 'Yes, we\'re hiring! We\'re looking for DevOps engineers, Java developers and web specialists. Send us a message with your CV and choose "Careers" on the contact form.',
+        'text' => 'Yes, we\'re hiring! We\'re looking for DevOps engineers, Java developers and web specialists. Choose "Careers" on the contact form, tell us about your experience and add a link to your CV.',
         'actions' => [
             ['label' => 'Apply now', 'href' => '/#contact'],
-            ['label' => 'Email us', 'href' => 'mailto:{email}'],
         ],
         'options' => [
             ['label' => 'Your skills', 'to' => 'skills'],
         ],
     ],
     'contact' => [
-        'text' => 'We don\'t list a phone number or office hours online. The best way to reach us is by email at {email}, or through the contact form on this page. We reply within one business day.',
+        'text' => 'We don\'t list a phone number or office hours online. The best way to reach us is the contact form on this page. We reply within one business day.',
         'actions' => [
-            ['label' => 'Email us', 'href' => 'mailto:{email}'],
             ['label' => 'Contact form', 'href' => '/#contact'],
             ['label' => 'Open a ticket', 'href' => '/help-desk'],
         ],

@@ -50,20 +50,27 @@ class WebsiteContentTest extends TestCase
     public function test_company_details_show_everywhere(): void
     {
         $details = collect(require database_path('content/settings.php'))->map(fn ($v) => is_array($v) ? implode("\n", $v) : $v)->all();
-        $this->putJson('/admin/settings', [...$details, 'email' => 'nope', 'maps_url' => 'javascript:alert(1)', 'pay_later_terms' => ''])->assertJsonValidationErrors(['email', 'maps_url', 'pay_later_terms']);
-        $this->putJson('/admin/settings', [...$details, 'email' => 'hello@example.com', 'city' => 'Oakland', 'pay_later_terms' => 'Pay within a day'])->assertOk();
+        $this->putJson('/admin/settings', [...$details, 'maps_url' => 'javascript:alert(1)', 'pay_later_terms' => ''])->assertJsonValidationErrors(['maps_url', 'pay_later_terms']);
+        $this->putJson('/admin/settings', [...$details, 'city' => 'Oakland', 'pay_later_terms' => 'Pay within a day'])->assertOk();
 
         Once::flush();
-        $this->get('/')->assertSee('mailto:hello@example.com', false)->assertSee('Oakland, CA 94583')->assertDontSee('info@accunetinc.net');
+        $this->get('/')->assertSee('Oakland, CA 94583');
         $this->assertSame(['Pay within a day'], Content::payOptions()['later']['terms']);
+    }
+
+    public function test_no_page_shows_an_email_address_of_ours(): void
+    {
+        foreach (['/', '/faq', '/help-desk', '/book', '/track', '/partners', '/deals', '/insights', '/services/ai-consulting', '/tools/system-check', '/assistant'] as $page) {
+            $this->get($page)->assertOk()->assertDontSee('mailto:', false)->assertDontSee('@accunetinc.net')->assertDontSee('{email}');
+        }
     }
 
     public function test_managing_questions(): void
     {
-        $faq = ['topic' => 'general', 'question' => 'Do you work on Sundays?', 'answer' => 'Yes, email {email}.', 'home' => 1, 'active' => 1];
+        $faq = ['topic' => 'general', 'question' => 'Do you work on Sundays?', 'answer' => 'Yes, in {city}.', 'home' => 1, 'active' => 1];
         $this->postJson('/admin/faqs', [...$faq, 'topic' => 'x', 'answer' => ''])->assertJsonValidationErrors(['topic', 'answer']);
         $this->postJson('/admin/faqs', $faq)->assertOk();
-        $this->get('/')->assertSee('Do you work on Sundays?')->assertSee('Yes, email info@accunetinc.net.');
+        $this->get('/')->assertSee('Do you work on Sundays?')->assertSee('Yes, in San Ramon.');
 
         $saved = Faq::firstWhere('question', $faq['question']);
         $this->putJson("/admin/faqs/{$saved->id}", [...$faq, 'question' => 'Are you open on Sundays?', 'home' => 0])->assertOk();

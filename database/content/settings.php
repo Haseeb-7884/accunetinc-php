@@ -6,7 +6,6 @@
 return [
     'title' => 'Accunet Inc. | Web Development, Microsoft 365 & IT Support',
     'description' => 'San Ramon, CA IT consulting since 2004: web development, Google Workspace and Microsoft 365, cloud, AI consulting and remote IT support for businesses.',
-    'email' => 'info@accunetinc.net',
     'street' => '2010 Crow Canyon Place, Ste 100',
     'city' => 'San Ramon',
     'region' => 'CA',

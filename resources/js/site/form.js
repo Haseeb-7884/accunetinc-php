@@ -42,7 +42,7 @@ export function handleForm(form, {
         const data = await res.json().catch(() => ({}));
         if (res.ok) return onSent(data);
 
-        let message = "We couldn't save your request just now. Please try again, or email us.";
+        let message = "We couldn't save your request just now. Please try again in a few minutes.";
         if (res.status === 422) {
             showErrors(Object.fromEntries(Object.entries(data.errors ?? {}).map(([field, list]) => [field, list[0]])));
             message = 'Please check the highlighted fields.';

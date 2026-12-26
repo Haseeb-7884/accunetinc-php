@@ -15,7 +15,6 @@ class StructuredData
             '@type' => 'ProfessionalService',
             'name' => config('site.name'),
             'url' => url('/'),
-            'email' => Content::company('email'),
             'description' => Content::company('description'),
             'foundingDate' => Content::company('founded'),
             'address' => [

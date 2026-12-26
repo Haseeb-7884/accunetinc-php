@@ -22,7 +22,6 @@ class SettingRequest extends DashboardRequest
         return [
             'title' => $text,
             'description' => ['required', 'string', 'max:300'],
-            'email' => ['required', 'string', 'email', 'max:200'],
             'street' => $text,
             'city' => $text,
             'region' => $text,
@@ -40,7 +39,6 @@ class SettingRequest extends DashboardRequest
     {
         return [
             'required' => 'Please fill this in.',
-            'email' => 'Enter a valid email.',
             'maps_url.url' => 'Start the link with https://',
             'support_app_url.url' => 'Start the link with https://',
             'founded.digits' => 'Enter a year, such as 2004.',

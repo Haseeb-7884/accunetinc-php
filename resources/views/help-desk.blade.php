@@ -1,4 +1,3 @@
-@use('App\Support\Content')
 @php
     use App\Http\Requests\HelpDeskRequest;
 
@@ -133,7 +132,7 @@
                         <li><a href="/tools/system-check" class="font-semibold text-brand-700 hover:underline">Run a system check →</a></li>
                         <li><a href="/insights/speed-up-a-slow-computer" class="font-semibold text-brand-700 hover:underline">Fix a slow computer →</a></li>
                         <li><a href="/insights/spot-a-phishing-email" class="font-semibold text-brand-700 hover:underline">Spot a phishing email →</a></li>
-                        <li class="pt-2 text-slate-500">Or email us at <a href="mailto:{{ Content::company('email') }}" class="font-semibold text-brand-700">{{ Content::company('email') }}</a></li>
+                        <li class="pt-2 text-slate-500">Something else? <a href="/#contact" class="font-semibold text-brand-700 hover:underline">Send us a message</a></li>
                     </ul>
                 </div>
             </aside>

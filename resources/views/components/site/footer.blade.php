@@ -29,11 +29,10 @@
             <h3 class="text-sm font-bold uppercase tracking-wider text-white">Get in touch</h3>
             <ul class="mt-4 space-y-2.5 text-sm">
                 <li>{{ Content::address() }}</li>
-                <li><a href="mailto:{{ Content::company('email') }}" class="hover:text-gold-400">{{ Content::company('email') }}</a></li>
+                <li><a href="/#contact" class="hover:text-gold-400">Contact form</a></li>
                 <li><a href="/#careers" class="hover:text-gold-400">Careers</a></li>
                 <li><a href="/partners" class="hover:text-gold-400">Become a vendor</a></li>
                 <li><a href="/login" class="hover:text-gold-400">Partner login</a></li>
-                <li><a href="/#contact" class="hover:text-gold-400">Contact</a></li>
             </ul>
         </div>
     </div>

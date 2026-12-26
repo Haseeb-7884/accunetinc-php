@@ -1,7 +1,7 @@
 <?php
 
 // The questions a new website starts with, by topic (App\Models\Faq::TOPICS). Managed in the admin
-// area under FAQs. Values such as {single.price} or {email} are filled in by App\Support\Content.
+// area under FAQs. Values such as {single.price} or {address} are filled in by App\Support\Content.
 
 return [
     'general' => [
@@ -28,12 +28,12 @@ return [
         ],
         [
             'question' => 'How do I get a quote?',
-            'answer' => 'Send us a message from the contact form or email us with a short description of what you need. We reply with questions or a quote, usually within one business day.',
+            'answer' => 'Send us a message from the contact form with a short description of what you need. We reply with questions or a quote, usually within one business day.',
             'home' => true,
         ],
         [
             'question' => 'How can I contact you?',
-            'answer' => 'Email {email}, use the contact form on our home page, or open a ticket on the Help Desk.',
+            'answer' => 'Use the contact form on our home page, or open a ticket on the Help Desk.',
         ],
     ],
     'services' => [

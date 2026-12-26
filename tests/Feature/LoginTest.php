@@ -15,6 +15,12 @@ class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_an_admin_can_be_made_without_a_terminal(): void
+    {
+        $this->artisan('admin:create', ['email' => 'Boss@Example.com'])->assertSuccessful();
+        $this->assertTrue(User::firstWhere('email', 'boss@example.com')->isAdmin());
+    }
+
     private function user(string $role): User
     {
         return tap(User::factory()->create(['password' => 'correct-horse']), fn (User $u) => $u->forceFill(['role' => $role])->save());

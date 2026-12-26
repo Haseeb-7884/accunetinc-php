@@ -1,5 +1,3 @@
-@use('App\Support\Content')
-
 <x-layouts.app
     title="FAQs – Services, Remote Support, Deals & Vendors"
     description="Answers to common questions about Accunet Inc.: our services, remote IT support prices and safety, how our IT deals work, and how vendors join as partners."
@@ -59,7 +57,6 @@
                     <div class="flex flex-wrap gap-2">
                         <a href="/#contact" class="inline-flex h-11 items-center rounded-lg bg-gold-500 px-5 text-sm font-bold text-brand-900 hover:bg-gold-400">Ask us</a>
                         <a href="/help-desk" class="inline-flex h-11 items-center rounded-lg bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">Open a ticket</a>
-                        <a href="mailto:{{ Content::company('email') }}" class="inline-flex h-11 items-center rounded-lg bg-white/10 px-5 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">Email us</a>
                     </div>
                 </div>
             </div>

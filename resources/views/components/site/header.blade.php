@@ -1,6 +1,5 @@
 {{-- Main bar and phone menu. resources/js/site/header.js adds the solid background after
      scrolling (or from the start with solid, for pages without a dark top), highlights the section in view and opens the phone menu. --}}
-@use('App\Support\Content')
 @props(['solid' => false])
 
 @php
@@ -80,7 +79,6 @@
         <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
             <a href="/track" class="flex items-center justify-center rounded-md px-2 py-3 text-center text-sm font-bold text-white ring-1 ring-white/40">Track my request</a>
             <a href="/help-desk" class="flex items-center justify-center rounded-md bg-gold-500 px-2 py-3 text-center text-sm font-bold text-brand-900">Get support</a>
-            <p class="col-span-2 mt-1 text-center text-xs text-white/60">{{ Content::company('email') }}</p>
         </div>
     </div>
 </div>

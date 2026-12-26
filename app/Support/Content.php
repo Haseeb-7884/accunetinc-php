@@ -77,7 +77,7 @@ class Content
     }
 
     /**
-     * A company detail, such as 'email' or 'founded'. database/content/settings.php lists them.
+     * A company detail, such as 'city' or 'founded'. database/content/settings.php lists them.
      *
      * @return string|array<int, string>|null
      */
@@ -92,7 +92,7 @@ class Content
     }
 
     /**
-     * What can be used in FAQ answers and in the chat assistant, so prices and contact details
+     * What can be used in FAQ answers and in the chat assistant, so prices and company details
      * only have to be changed in one place.
      *
      * @return array<string, string>
@@ -101,7 +101,7 @@ class Content
     {
         return once(function () {
             $values = ['{address}' => self::address()];
-            foreach (['email', 'city', 'founded', 'maps_url', 'support_app_name', 'support_app_url'] as $key) {
+            foreach (['city', 'founded', 'maps_url', 'support_app_name', 'support_app_url'] as $key) {
                 $values['{'.$key.'}'] = self::company($key);
             }
             foreach (self::plans() as $id => $plan) {

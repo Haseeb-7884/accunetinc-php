@@ -22,12 +22,10 @@
                 </div>
                 <div class="flex gap-4">
                     <dt class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15">
-                        <span class="sr-only">Email</span>
+                        <span class="sr-only">Message</span>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
                     </dt>
-                    <dd class="pt-2.5 font-medium break-all">
-                        <a href="mailto:{{ Content::company('email') }}" class="hover:text-gold-400">{{ Content::company('email') }}</a>
-                    </dd>
+                    <dd class="pt-2.5 font-medium">Send us a message with the form. We reply within one business day.</dd>
                 </div>
             </dl>
 
